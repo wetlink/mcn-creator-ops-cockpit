@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>{{title}}</title>
+<style>
+@font-face{font-family:Geist;font-weight:100 900;src:url(data:font/woff2;base64,__GEIST__) format("woff2");font-display:block}
+:root{color-scheme:light;--bg:#FAFAFA;--card:#fff;--ink:#0A0A0A;--mut:#5C5C63;--line:#E8E8EB;--track:#ECECEF;--blue:#0060DF;--blue2:#8CBEFF;--good:#0A7A3C;--bad:#C8322B;--amb:#9A5B00;
+--ease:cubic-bezier(.2,.9,.3,1);--sans:Geist,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif}
+*,*:before{box-sizing:border-box}*{margin:0;padding:0}
+html{scrollbar-gutter:stable}body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}ul{list-style:none}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:6px}
+.w{max-width:1200px;margin:auto;padding:0 32px}
+header{position:sticky;top:0;z-index:20;background:rgba(250,250,250,.78);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border-bottom:1px solid var(--line);view-transition-name:hd}
+header .w{display:flex;align-items:center;height:64px;gap:32px}h1{font-size:17px;font-weight:650}
+.seg{display:inline-flex;position:relative;background:var(--track);border-radius:999px;padding:4px}
+.seg>i{position:absolute;top:4px;bottom:4px;left:0;background:#fff;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.14);transition:transform .38s var(--ease),width .38s var(--ease)}
+.seg button{position:relative;padding:5px 20px;border-radius:999px;color:var(--mut);font-size:15px;white-space:nowrap;transition:color .2s}.seg button[aria-pressed=true],.seg button[aria-selected=true]{color:var(--ink);font-weight:600}
+.upd{margin-left:auto;font-size:14px;color:var(--mut)}
+main{view-transition-name:pg;padding-bottom:96px}
+h2{font-size:28px;font-weight:650;line-height:1.25;letter-spacing:-.01em}.sub{color:var(--mut);font-size:15px;margin-top:4px}
+.sec{margin-top:88px}.hd{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:24px}
+/* 首屏 */
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:64px;padding-top:52px}
+.hero h2{font-size:20px;font-weight:600}.pc{font-size:clamp(96px,13.4vw,176px);font-weight:640;line-height:.98;letter-spacing:-.065em;margin:6px 0 20px -.04em;white-space:nowrap}.pc small{font-size:.42em;letter-spacing:-.02em;margin-left:.06em;font-weight:560}
+.ln{height:8px;background:var(--track);border-radius:4px;overflow:hidden}.ln i{display:block;height:100%;border-radius:4px;background:var(--ink);transform-origin:0 50%;animation:grow 1s var(--ease) backwards}
+@keyframes grow{from{transform:scaleX(0)}}
+.hero p{margin-top:14px;font-size:18px;color:var(--mut)}.hero p b{color:var(--ink);font-weight:650;font-size:22px}
+.st{display:grid;grid-template-columns:repeat(3,1fr);margin-top:52px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.st div{padding:22px 0}.st div+div{border-left:1px solid var(--line);padding-left:32px}.st span{color:var(--mut);font-size:15px}.st b{display:block;font-size:48px;font-weight:640;letter-spacing:-.045em;line-height:1.15}.st b small{font-size:20px;letter-spacing:0;font-weight:600;margin-left:4px}
+.no{color:var(--bad)}.ok{color:var(--good)}
+/* 接下来 / 触发 */
+.two{display:grid;grid-template-columns:5fr 7fr;gap:64px}
+.nx li{padding:22px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:104px 1fr;gap:16px}.nx .d{font-size:40px;font-weight:640;letter-spacing:-.05em;line-height:1}.nx .d small{display:block;font-size:14px;letter-spacing:0;font-weight:400;color:var(--mut);margin-top:8px}
+.nx strong{font-size:19px;font-weight:650;line-height:1.4;display:block}.nx p{font-size:15px;color:var(--mut);margin-top:8px}.nx p button{color:var(--ink);display:block;padding:3px 0}.nx p button:hover{color:var(--blue)}
+.fr li{border-top:1px solid var(--line);padding:22px 0}.fr li>span:not(.pill){display:block}.fr .pill{display:table}.fr strong{font-size:19px;font-weight:650;line-height:1.4;display:block}.fr span{color:var(--mut);font-size:15px}
+.fr .do{margin-top:8px;font-size:16px}.pill{display:inline-block;font-size:14px;font-weight:550;line-height:26px;padding:0 12px;border-radius:13px;background:var(--track);white-space:nowrap}.pill.t{background:#FFF1D9;color:var(--amb)}.pill.g{background:#E3F5EA;color:var(--good)}.pill.b{background:#E4EFFF;color:#0050BC}.pill.x{background:#FCE9E8;color:var(--bad)}
+button.pill{transition:background .2s}button.pill:hover{background:var(--ink);color:#fff}.fr .pill{margin-top:12px}
+.link{text-decoration:none;color:var(--blue);font-weight:550;font-size:15px}.link:hover{text-decoration:underline;text-underline-offset:4px}
+/* 达人表 */
+.sc{overflow-x:auto}table{width:100%;border-collapse:collapse}th{font-size:14px;font-weight:500;color:var(--mut);text-align:right;padding:0 14px 12px;white-space:nowrap}td{padding:18px 14px;border-top:1px solid var(--line);text-align:right;font-size:20px;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;padding-left:0;position:sticky;left:0;background:var(--bg);z-index:1}th.l,td.l{text-align:left}tbody tr{cursor:pointer}tbody tr td:first-child button{font-size:19px;font-weight:650;letter-spacing:0;transition:transform .25s var(--ease)}tbody tr:hover td:first-child button{transform:translateX(6px);color:var(--blue)}
+.pg{display:grid;grid-template-columns:76px 100px;align-items:center;gap:2px 8px}.pg b{font-size:28px;font-weight:640;letter-spacing:-.045em;line-height:1.1}.pg .ln{height:6px}.pg small{grid-column:1/-1;font-size:14px;font-weight:400;letter-spacing:0;color:var(--mut)}.dim{font-size:15px;font-weight:400;letter-spacing:0;color:var(--mut)}
+/* 点赞 */
+.lk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:56px}.lk h3{font-size:19px;font-weight:650}.lk .n{font-size:64px;font-weight:640;letter-spacing:-.055em;line-height:1.15}.lk .g{color:var(--mut);font-size:15px}
+.stk{display:flex;gap:2px;height:28px;margin:20px 0 10px}.stk i{border-radius:4px;transform-origin:0 50%;animation:grow .9s var(--ease) backwards}.lg{display:flex;gap:18px;font-size:15px;flex-wrap:wrap}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}.lk p{font-size:15px;color:var(--mut);margin-top:12px}
+/* 日历 */
+.cm{display:flex;align-items:center;gap:20px;padding:40px 0 24px;flex-wrap:wrap}.cm h2{font-size:64px;font-weight:640;letter-spacing:-.05em;line-height:1;min-width:190px}.cm h2 small{font-size:20px;letter-spacing:0;font-weight:500;color:var(--mut);margin-left:10px}
+.ar{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;text-align:center;font-size:19px;transition:border-color .2s}.ar:hover{border-color:var(--ink)}.ar:disabled{opacity:.35;cursor:default;border-color:var(--line)}.cm .seg{margin-left:auto}
+.g7{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) repeat(2,minmax(0,.62fr));background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;view-transition-name:grid}.wk{padding:12px 14px;font-size:14px;color:var(--mut);border-bottom:1px solid var(--line)}
+.dy{min-height:122px;padding:10px 12px 14px;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}.dy:nth-child(7n){border-right:0}.dy:nth-last-child(-n+7){border-bottom:0}.dy>span{display:inline-block;min-width:28px;height:28px;line-height:28px;font-size:16px;font-weight:600;border-radius:14px}.dy.out>span{color:#A6A6AD}.dy.now>span{background:var(--bad);color:#fff;padding:0 10px;margin-left:-4px}
+.dy p{font-size:14px;line-height:1.45;margin-top:6px;color:#34343A}.dy p b{font-weight:650;color:var(--ink)}.dy p.live{background:var(--ink);color:#fff;border-radius:8px;padding:6px 10px;margin:6px -4px 0}.dy p.live b{color:#fff}
+/* 规则 */
+.rc{display:flex;gap:56px;padding:48px 0 40px;flex-wrap:wrap}.rc button{color:var(--mut);font-size:16px;transition:color .2s}.rc b{display:block;font-size:96px;font-weight:640;letter-spacing:-.06em;line-height:1}.rc button[aria-pressed=true]{color:var(--ink)}.rc button[aria-pressed=false] b{color:#B4B4BC}.rc button:hover b{color:var(--ink)}
+.rail{display:grid;grid-template-columns:repeat(5,1fr);position:relative;margin-bottom:12px}.rail:before{content:"";position:absolute;left:10%;right:10%;top:12px;height:2px;background:var(--line)}
+.rail button{position:relative;text-align:center;padding-top:36px;font-size:17px;color:var(--mut);transition:color .2s}.rail button:before{content:"";position:absolute;top:4px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--bg);border:2px solid #B4B4BC;transition:.3s var(--ease)}
+.rail button[aria-pressed=true]{color:var(--ink);font-weight:650}.rail button[aria-pressed=true]:before{background:var(--ink);border-color:var(--ink);box-shadow:0 0 0 6px rgba(10,10,10,.09)}.rail small{display:block;font-size:14px;font-weight:400;color:var(--mut)}
+.fl{display:flex;justify-content:space-between;gap:16px;align-items:center;margin:32px 0 8px;flex-wrap:wrap}
+.r{border-top:1px solid var(--line)}.r>button{display:grid;grid-template-columns:minmax(0,1fr) auto 20px;gap:20px;align-items:center;width:100%;padding:20px 0;font-size:19px;font-weight:550;line-height:1.45}.r>button:hover{color:var(--blue)}.r .ps{display:flex;gap:8px;flex-wrap:wrap;justify-content:end}.r .ar2{transition:transform .3s var(--ease);color:var(--mut);font-weight:400;text-align:center}.r.on .ar2{transform:rotate(45deg)}
+.r .bd{display:grid;grid-template-rows:0fr;transition:grid-template-rows .36s var(--ease)}.r.on .bd{grid-template-rows:1fr}.r .bd>div{overflow:hidden;visibility:hidden;transition:visibility .36s}.r.on .bd>div{visibility:visible}
+dl{display:grid;grid-template-columns:88px minmax(0,1fr);gap:10px 20px;padding:0 0 26px;font-size:16px;max-width:820px}dt{color:var(--mut)}
+.hy{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px}.hy>div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px 28px}.hy h3{font-size:21px;font-weight:650;line-height:1.4;text-wrap:pretty}.hy .sm{display:flex;align-items:center;gap:14px;margin:18px 0 16px;font-size:15px;color:var(--mut)}.hy .sm b{font-size:36px;letter-spacing:-.04em;font-weight:640;color:var(--ink);line-height:1}.dots{display:flex;gap:5px;flex:1}.dots i{height:8px;flex:1;border-radius:4px;background:var(--track)}.dots i.f{background:var(--ink)}.hy p{font-size:15px;color:var(--mut);margin-top:6px}.hy p b{color:var(--ink);font-weight:600}.hy ul{margin-top:12px;font-size:15px}.hy li{padding:8px 0;border-top:1px solid var(--line)}
+/* 侧栏 */
+dialog{position:fixed;inset:0 0 0 auto;height:100dvh;max-height:none;width:min(520px,100vw);max-width:none;border:0;background:#fff;color:var(--ink);padding:32px 36px;overflow:auto;transform:translateX(100%);transition:transform .38s var(--ease),overlay .38s allow-discrete,display .38s allow-discrete}
+dialog[open]{transform:none}@starting-style{dialog[open]{transform:translateX(100%)}}dialog::backdrop{background:rgba(10,10,10,0);transition:background .38s,overlay .38s allow-discrete,display .38s allow-discrete}dialog[open]::backdrop{background:rgba(10,10,10,.32)}@starting-style{dialog[open]::backdrop{background:rgba(10,10,10,0)}}
+dialog h2{font-size:44px;letter-spacing:-.03em}dialog h3{font-size:15px;font-weight:500;color:var(--mut);margin:28px 0 6px}dialog .x{float:right;color:var(--mut);padding:8px 0}dialog .bn{display:flex;gap:40px;margin-top:22px}dialog .bn b{display:block;font-size:52px;font-weight:640;letter-spacing:-.055em;line-height:1.1}dialog .bn span{color:var(--mut);font-size:15px}dialog li{padding:10px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:76px 1fr;gap:12px}dialog li time{color:var(--mut)}dialog li.one{display:block}
+[hidden]{display:none!important}.demo{font-size:13px;color:#9A5B00;white-space:nowrap}
+/* 切页：往右翻就向左推进 */
+::view-transition-group(*){animation-duration:.42s;animation-timing-function:var(--ease)}::view-transition-old(root),::view-transition-new(root){animation:none}
+::view-transition-old(pg),::view-transition-old(grid){animation:out .1s ease-in both}::view-transition-new(pg),::view-transition-new(grid){animation:in .4s .09s var(--ease) both}
+@keyframes out{to{opacity:0;transform:translateX(calc(var(--dir,1)*-28px))}}@keyframes in{from{opacity:0;transform:translateX(calc(var(--dir,1)*56px))}}
+@media(prefers-reduced-motion:reduce){*,*:before,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;transition:none!important}}
+@media(max-width:900px){.hero,.two,.lk,.hy{grid-template-columns:minmax(0,1fr)}.hero{gap:40px;padding-top:32px}.two{gap:72px}.lk{gap:48px}.cm .seg{margin-left:0}}
+@media(max-width:640px){.w{padding:0 18px}header .w{flex-wrap:wrap;height:auto;gap:8px;padding-top:12px;padding-bottom:10px}header .seg{order:3;width:100%}header .seg button{flex:1;text-align:center}.sec{margin-top:64px}.pc{font-size:112px}.st div+div{padding-left:14px}.st b{font-size:31px}.st b small{font-size:14px;margin-left:2px}.st span{font-size:14px}.nx li{grid-template-columns:88px 1fr}
+.wk,.dy.none{display:none}.g7{display:block}.dy{min-height:0;border-right:0}.dy:nth-last-child(-n+7){border-bottom:1px solid var(--line)}.cm h2{font-size:48px}.cm .seg,.fl .seg{max-width:100%;overflow-x:auto;scrollbar-width:none}.seg button{padding:5px 15px}
+.rc{gap:28px;padding:32px 0}.rc b{font-size:56px}.rail button{font-size:15px}.r>button{grid-template-columns:minmax(0,1fr) 20px;font-size:17px;gap:10px}.r .ps{grid-row:2;justify-content:start}.r .no0{display:none}.hy>div{padding:22px 20px}dl{grid-template-columns:minmax(0,1fr);gap:2px}dd{margin-bottom:10px}dialog{padding:24px 20px}}
+</style>
+</head>
+<body>
+<header><div class="w"><h1>{{title}}</h1>{{badge}}<nav class="seg" id="nav" role="tablist"><button role="tab" data-v="home">总览</button><button role="tab" data-v="cal">日历</button><button role="tab" data-v="rules">规则</button></nav><span class="upd" id="upd"></span><a class="link" href="cockpit.html">驾驶舱</a></div></header>
+<main><div class="w">
+<div id="home">
+ <div class="hero" id="hero"></div><div class="st" id="st"></div>
+ <div class="sec two"><section class="nx"><div class="hd"><h2>接下来</h2><button class="link" id="go">看日历</button></div><ul id="next"></ul></section><section class="fr"><div class="hd"><h2>现在该看的</h2></div><ul id="fires"></ul></section></div>
+ <section class="sec"><div class="hd"><div><h2>每位达人</h2><p class="sub">上半年，点名字看详细。下半年的业绩还没有数据</p></div><div class="seg" id="kind"></div></div><div class="sc"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div></section>
+ <section class="sec"><div class="hd"><div><h2>视频点赞</h2><p class="sub" id="lrule"></p></div></div><div class="lk" id="lk"></div></section>
+</div>
+<div id="cal" hidden><div class="cm"><h2 id="ym"></h2><button class="ar" id="pm" aria-label="上个月">←</button><button class="ar" id="nm" aria-label="下个月">→</button><div class="seg" id="ct"></div></div><div class="g7" id="grid"></div></div>
+<div id="rules" hidden><div class="rc" id="rc"></div><div id="rbody"></div></div>
+</div></main>
+<dialog id="dlg"></dialog>
+<script>
+const D=/*DATA*/null,$=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const T=D.biz.talents,L=D.likes,R=D.rules,byId=Object.fromEntries(R.map(r=>[r.id,r])),sum=(a,k)=>a.reduce((s,x)=>s+(x[k]||0),0),pct=(a,b)=>b?Math.round(a/b*100):0,n0=x=>Math.round(x).toLocaleString('zh-CN');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,big=w=>w>=10000?(w/10000).toFixed(2)+' 亿':n0(w)+' 万',wan=w=>(w>=1000?n0(w):+w.toFixed(1))+' 万';
+const now=D.now?new Date(D.now+'T00:00'):new Date(),iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),TODAY=iso(now),md=s=>`${+s.slice(5,7)} 月 ${+s.slice(8,10)} 日`;
+const bar=(p,d=0)=>`<div class="ln"><i style="width:${Math.min(100,p)}%;animation-delay:${d}s"></i></div>`;
+$('upd').textContent=`群里内容更新到 ${md(D.updated)}`;
+/* 滑动胶囊 */
+function seg(el,items,cur,fn){el.innerHTML='<i></i>'+items.map(x=>`<button aria-pressed="${x===cur}" data-v="${x}">${x}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));glide(el);fn(b.dataset.v)};glide(el)}
+function glide(el){const b=el.querySelector('[aria-pressed=true],[aria-selected=true]'),i=el.querySelector('i');if(b&&b.offsetWidth){i.style.width=b.offsetWidth+'px';i.style.transform=`translateX(${b.offsetLeft}px)`}}
+$('nav').prepend(document.createElement('i'));addEventListener('resize',()=>document.querySelectorAll('.seg').forEach(glide));
+function swap(fn,dir=1){document.documentElement.style.setProperty('--dir',dir);if(document.startViewTransition&&!calm)document.startViewTransition(fn);else fn()}
+/* 首屏 */
+{const A=T.filter(x=>x.adT),g=sum(T,'gmv'),gt=sum(T,'gmvT'),a=sum(A,'ad'),at=sum(A,'adT'),lv=T.filter(x=>x.gmvT);
+const h=(t,v,o,y)=>`<section><h2>${t}</h2><div class="pc"><span class="cu" data-n="${pct(v,o)}">${pct(v,o)}</span><small>%</small></div>${bar(pct(v,o))}<p>做到 <b>${big(v)}</b>，目标 ${big(o)}</p></section>`;
+$('hero').innerHTML=h('上半年直播 GMV',g,gt)+h('上半年广告收入',a,at);
+$('st').innerHTML=`<div><span>写了脚本</span><b>${n0(sum(T,'scripts'))}<small>条</small></b></div><div><span>出了爆款</span><b>${sum(T,'big')+sum(T,'small')}<small>条</small></b></div><div><span>直播达人${sum(lv,'fans')<0?'掉粉':'涨粉'}</span><b class="${sum(lv,'fans')<0?'no':'ok'}">${+Math.abs(sum(lv,'fans')).toFixed(1)}<small>万</small></b></div>`;
+if(!calm)document.querySelectorAll('.cu').forEach(e=>{const n=+e.dataset.n,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/900);e.textContent=Math.round(n*(1-(1-k)**4));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
+/* 接下来 + 触发 */
+const label=v=>v.talent==='其他'?esc(v.task):`${v.talent} ${esc(v.task)}`;
+{const f=D.cal.filter(v=>v.date>=TODAY).slice(0,4);$('next').innerHTML=f.map(v=>{const k=Math.round((new Date(v.date+'T00:00')-new Date(TODAY+'T00:00'))/864e5),rs=v.rules.map(i=>byId[i]);return`<li><div class="d">${+v.date.slice(5,7)}.${+v.date.slice(8)}<small>${k?k===1?'明天':k+' 天后':'今天'}</small></div><div><strong>${label(v)}</strong>${rs.length?`<p>记得${rs.slice(0,3).map(r=>`<button data-r="${r.id}">${esc(r.rule)}</button>`).join('')}</p>`:''}</div></li>`}).join('')||'<li><span class="dim">日历里还没有后面的安排</span></li>';
+const tag=r=>!r?'<span class="pill">还没有对应的规则</span>':`<button class="pill ${r.status==='待验证'?'t':r.status==='候选'?'b':'g'}" data-r="${r.id}">${{待验证:'正在验证的判断',候选:'等{{owner}}确认',有效:'已有规则'}[r.status]}，点开看</button>`;
+$('fires').innerHTML=D.fires.map(x=>`<li><strong>${esc(x.title)}</strong><span>${esc(x.detail)}</span>${x.do?`<div class="do">${esc(x.do)}</div>`:''}${x.rule||!x.do?tag(byId[x.rule]):''}</li>`).join('');
+$('home').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)openRule(b.dataset.r)});$('go').onclick=()=>tab('cal')}
+/* 达人 */
+const cell=(v,t)=>{if(!t)return`<span class="dim">${v?wan(v)+'，没定目标':'没有'}</span>`;const p=pct(v,t);return`<div class="pg"><b class="${p>=100?'ok':p<50?'no':''}">${p}%</b>${bar(p)}<small>${wan(v)} / ${wan(t)}</small></div>`},fans=f=>f?`<span class="${f>0?'ok':'no'}">${f>0?'涨':'掉'} ${Math.abs(f)} 万</span>`:'<span class="dim">没变</span>';
+function table(kind){const live=kind!=='内容达人';$('th').innerHTML=`<tr><th>达人</th>${live?'<th class="l">直播 GMV</th>':''}<th class="l">广告收入</th><th>脚本</th><th>大爆款</th><th>小爆款</th><th>粉丝</th></tr>`;
+$('tb').innerHTML=T.filter(x=>kind==='全部'||kind.startsWith(x.kind)).map(x=>`<tr data-n="${x.n}"><td><button>${x.n}</button></td>${live?`<td class="l">${x.gmvT?cell(x.gmv,x.gmvT):'<span class="dim">不做直播</span>'}</td>`:''}<td class="l">${cell(x.ad,x.adT)}</td><td>${x.scripts}</td><td>${x.big}</td><td>${x.small}</td><td>${fans(x.fans)}</td></tr>`).join('')}
+seg($('kind'),['全部','直播达人','内容达人'],'全部',table);table('全部');
+$('tb').onclick=e=>{const r=e.target.closest('tr');if(!r)return;const x=T.find(t=>t.n===r.dataset.n),c=D.cards[x.n],p=L.now[x.n],ev=D.cal.filter(v=>v.date<=TODAY&&(v.talent===x.n||v.task.startsWith(x.n))).slice(-5).reverse(),rs=R.filter(q=>q.scope===x.n&&q.status==='有效');
+$('dlg').innerHTML=`<button class="x" onclick="dlg.close()">关掉</button><h2>${x.n}</h2><p class="sub">${x.kind}达人，上半年</p><div class="bn">${x.gmvT?`<div><b>${pct(x.gmv,x.gmvT)}%</b><span>直播 GMV 完成</span></div>`:''}${x.adT?`<div><b>${pct(x.ad,x.adT)}%</b><span>广告完成</span></div>`:''}<div><b>${x.big+x.small}</b><span>条爆款</span></div></div>
+<h3>账号</h3><ul>${x.gmvT?`<li><time>全年目标</time>还差 ${wan(x.gmvY-x.gmv)}，只算到${esc(D.biz.through)}</li>`:''}<li><time>单推报价</time>年初 ${x.p0}，年中 ${x.p1}</li><li><time>粉丝</time>${fans(x.fans)}</li>${p?`<li><time>最高点赞</time>${esc(p.best)}，${p.max}赞</li>`:''}</ul>${rs.length?`<h3>写${x.n}要记得</h3><ul>${rs.map(q=>`<li class="one">${esc(q.rule)}</li>`).join('')}</ul>`:''}${c&&c.say?`<h3>说话方式</h3><p>${esc(c.say)}</p>`:''}${ev.length?`<h3>最近写过</h3><ul>${ev.map(v=>`<li><time>${+v.date.slice(5,7)}.${+v.date.slice(8)}</time>${esc(v.task)}</li>`).join('')}</ul>`:''}`;$('dlg').showModal();$('dlg').scrollTop=0};
+$('dlg').onclick=e=>{if(e.target===$('dlg')&&e.clientX<$('dlg').getBoundingClientRect().left)$('dlg').close()};
+/* 点赞 */
+$('lrule').textContent=L.rule+'。爆款按每个号自己的标准算';
+$('lk').innerHTML=Object.entries(L.now).map(([n,p])=>{const g=L.target[n],s=L.standard[n],r=p.n-p.big-p.small;return`<div><h3>${n}</h3><div class="n">${n0(p.avg)}</div><div class="g">平均点赞，{{next}}的目标是 ${n0(g.avg)}</div><div class="stk" role="img" aria-label="${p.n} 条里大爆款 ${p.big}，小爆款 ${p.small}">${p.big?`<i style="flex:${p.big};background:var(--ink)"></i>`:''}<i style="flex:${p.small};background:var(--blue2);animation-delay:.1s"></i><i style="flex:${r};background:var(--track);animation-delay:.2s"></i></div><div class="lg"><span><i style="background:var(--ink)"></i>大爆款 ${p.big}</span><span><i style="background:var(--blue2)"></i>小爆款 ${p.small}</span><span><i style="background:#D4D4DA"></i>其他 ${r}</span></div><p>过 ${n0(s[0])} 赞算小爆款，过 ${n0(s[1])} 算大爆款。最高的是${esc(p.best)}，${p.max}赞${p.note?`，${p.note}`:''}</p></div>`}).join('');
+/* 日历 */
+let Y=now.getFullYear(),M=now.getMonth(),only='全部';const lo=D.cal[0].date.slice(0,7);
+function cal(){$('ym').innerHTML=`${M+1} 月<small>${Y}</small>`;$('pm').disabled=`${Y}-${String(M+1).padStart(2,'0')}`<=lo;const o=(new Date(Y,M,1).getDay()+6)%7,wk=Math.ceil((o+new Date(Y,M+1,0).getDate())/7);let h='一二三四五六日'.split('').map(x=>`<div class="wk">周${x}</div>`).join('');
+for(let i=0;i<wk*7;i++){const d=new Date(Y,M,1-o+i),k=iso(d),e=D.cal.filter(v=>v.date===k&&(only==='全部'||v.talent===only));h+=`<div class="dy${d.getMonth()!==M?' out':''}${k===TODAY?' now':''}${e.length||k===TODAY?'':' none'}"><span>${d.getDate()}${k===TODAY?' 今天':''}</span>${e.map(v=>`<p class="${v.source==='直播'?'live':''}">${v.talent==='其他'?'':`<b>${v.talent}</b> `}${esc(v.task)}</p>`).join('')}</div>`}$('grid').innerHTML=h}
+const mv=n=>{M+=n;if(M<0){M=11;Y--}if(M>11){M=0;Y++}swap(cal,n)};$('pm').onclick=()=>mv(-1);$('nm').onclick=()=>mv(1);seg($('ct'),['全部',...D.mine,'其他'],only,v=>{only=v;cal()});cal();
+/* 规则 */
+const ST=['接需求','写稿','交稿前','发布','复盘'],NM={有效:'条在用',待验证:'条正在验证',候选:'条等{{owner}}确认',作废:'条推翻了'};let rs='有效',stg='写稿',sc='全部',open='';
+function counts(){$('rc').innerHTML=Object.keys(NM).map(k=>[k,R.filter(r=>r.status===k).length]).filter(x=>x[1]).map(([k,n])=>`<button aria-pressed="${k===rs}" data-v="${k}"><b>${n}</b>${NM[k]}</button>`).join('')}
+const row=g=>{const r=g[0],on=g.some(x=>x.id===open),ps=g.filter(x=>!['全部','复盘','运营'].includes(x.scope)).map(x=>`<span class="pill">${x.scope}</span>`).join('')+(r.auto?'<span class="pill b">机器会查</span>':'');return`<div class="r${on?' on':''}" id="r-${on?open:r.id}"><button aria-expanded="${on}"><span>${esc(r.rule)}</span>${ps?`<span class="ps">${ps}</span>`:'<span class="ps no0"></span>'}<span class="ar2">＋</span></button><div class="bd"><div><dl><dt>怎么来的</dt><dd>${g.length>1?g.map(x=>`${x.scope}：${esc(x.source)}`).join('<br>'):esc(r.source)}</dd>${r.do?`<dt>现在要做</dt><dd>${esc(r.do)}</dd>`:''}${(r.evidence||[]).length?`<dt>证据</dt><dd>${r.evidence.map(e=>esc(e.text)).join('<br>')}</dd>`:''}${r.when?`<dt>什么时候用</dt><dd>排期里出现${esc(r.when.slice(0,4).join('、'))}这类字时会提醒</dd>`:''}${r.overturned?`<dt>为什么推翻</dt><dd>${esc(r.overturned.reason)}，${md(r.overturned.date)}</dd>`:''}</dl></div></div></div>`};
+const merge=a=>{const m=new Map();a.forEach(r=>{const g=m.get(r.rule);if(g)g.push(r);else m.set(r.rule,[r])});return[...m.values()]};
+const hyp=r=>`<div id="r-${r.id}"><h3>${esc(r.rule)}</h3><div class="sm"><b>${r.have}/${r.need}</b>个样本<span class="dots">${Array.from({length:r.need},(_,i)=>`<i class="${i<r.have?'f':''}"></i>`).join('')}</span></div><p><b>怎么验</b>　${esc(r.test)}</p><p><b>下一步</b>　${esc(r.do||'')}</p><ul>${r.evidence.map(e=>`<li>${esc(e.text)}</li>`).join('')}</ul></div>`;
+function body(){const B=$('rbody'),all=R.filter(r=>r.status===rs);if(rs==='待验证'){B.innerHTML=`<h2>像是这样，还没定</h2><p class="sub">样本攒够了才变成规则，不够就只当提醒</p><div class="hy">${all.map(hyp).join('')}</div>`;return}
+if(rs!=='有效'){B.innerHTML=`<h2>${rs==='候选'?'{{owner}}点头才算数':'推翻的也留着'}</h2><div style="margin-top:20px">${merge(all).map(row).join('')}</div>`;return}
+const who=['全部',...new Set(all.map(r=>r.scope).filter(x=>!['全部','复盘','运营'].includes(x)))],f=all.filter(r=>r.stage===stg&&(sc==='全部'||r.scope===sc||r.scope==='全部'));
+B.innerHTML=`<div class="rail">${ST.map(s=>`<button data-s="${s}" aria-pressed="${s===stg}">${s}<small>${all.filter(r=>r.stage===s).length} 条</small></button>`).join('')}</div><div class="fl"><h2>${stg}</h2><div class="seg" id="who"></div></div><div>${merge(f).map(row).join('')||`<p class="sub" style="padding:20px 0">这一步还没有定下来的规则。${R.some(r=>r.status==='候选'&&r.stage===stg)?'有几条在等{{owner}}确认。':''}</p>`}</div>`;seg($('who'),who,sc,v=>{sc=v;setTimeout(body,calm?0:240)})}
+$('rc').onclick=e=>{const b=e.target.closest('button');if(b)swap(()=>{rs=b.dataset.v;open='';counts();body()})};
+$('rbody').onclick=e=>{const s=e.target.closest('[data-s]');if(s){const d=ST.indexOf(s.dataset.s)-ST.indexOf(stg);if(d)swap(()=>{stg=s.dataset.s;open='';body()},Math.sign(d));return}const b=e.target.closest('.r>button');if(b){const r=b.parentNode,on=r.classList.toggle('on');b.setAttribute('aria-expanded',on)}};
+function openRule(id){const r=byId[id];rs=r.status;stg=r.stage;sc='全部';open=id;counts();body();tab('rules',()=>{const e=$('r-'+id);if(e)e.scrollIntoView({block:'center'})})}
+counts();body();
+/* 切页 */
+const V=['home','cal','rules'];let cur='';function tab(t,then){const go=()=>{V.forEach(x=>$(x).hidden=x!==t);document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===t));scrollTo(0,0);document.querySelectorAll('.seg').forEach(glide);if(then)then()};const d=V.indexOf(t)-V.indexOf(cur),first=!cur;if(t===cur){if(then)then();return}cur=t;history.replaceState(0,'','#/'+t);first?go():swap(go,Math.sign(d))}
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.v)};
+addEventListener('keydown',e=>{if($('dlg').open||e.metaKey||e.ctrlKey||e.altKey)return;if('123'.includes(e.key))tab(V[e.key-1]);if(cur==='cal'&&e.key==='ArrowLeft'&&!$('pm').disabled)mv(-1);if(cur==='cal'&&e.key==='ArrowRight')mv(1)});
+{const h=location.hash.replace(/^#\/?/,'');tab(V.includes(h)?h:'home')};document.fonts.ready.then(()=>document.querySelectorAll('.seg').forEach(glide));
+</script>
+</body></html>

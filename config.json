@@ -1,0 +1,23 @@
+{
+  "title": "编导工作台",
+  "owner": "阿编",
+  "agent": "小助手",
+  "demo": true,
+  "today": "2026-12-18",
+  "period": "9–10 月",
+  "next": "11–12 月",
+  "period_range": ["2026-09-01", "2026-10-31"],
+  "talents": [
+    {"name": "阿梨", "standard": [2500, 12000], "target": {"avg": 7400, "small": 13, "big": 11}},
+    {"name": "南枝", "standard": [900, 3500], "target": {"avg": 1650, "small": 11, "big": 6}},
+    {"name": "小满", "standard": [1500, 5000], "target": {"avg": 2350, "small": 10, "big": 3}},
+    {"name": "青芒"}
+  ],
+  "forms": {"直播预热": "#EB6834", "生活记录": "#0060DF", "好物教程": "#1BAF7A", "溯源探厂": "#EDA100"},
+  "filler": "直播预热",
+  "swap": "生活记录",
+  "suggest": ["雾屿", "露营", "机制", "说教"],
+  "speech_per_30s": [130, 150],
+  "catchphrases": {"嘿嘿": {"阿梨": 2, "南枝": 0, "小满": 0, "青芒": 0}},
+  "not_this_person": {"阿梨": ["大周"], "青芒": ["阿树"]}
+}

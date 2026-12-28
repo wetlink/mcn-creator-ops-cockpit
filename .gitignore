@@ -1,0 +1,13 @@
+# 品牌 brief 原件、聊天原文、公司业绩：只留本机，永不入库
+_private/
+_local/
+*.pdf
+*.pptx
+*.ppt
+*.zip
+*.sql
+.env*
+.DS_Store
+._*
+__pycache__/
+node_modules/
