@@ -65,6 +65,7 @@ class Setup(unittest.TestCase):
             run = lambda *a: subprocess.run([sys.executable, str(c / 'scripts' / a[0]), *a[1:]], capture_output=True, text=True, encoding='utf-8')
             (c / 'x.md').write_text('没提交的'); p = run('setup.py', '--new', '--talents', '甲,乙'); self.assertNotEqual(0, p.returncode); self.assertIn('没提交', p.stderr); (c / 'x.md').unlink()
             p = run('setup.py', '--new', '--title', '我的台', '--owner', '老王', '--agent', '机器', '--talents', '甲,乙'); self.assertEqual(0, p.returncode, p.stdout + p.stderr)
+            self.assertEqual([], [f.name for d in ('ops', 'knowledge', 'yearend') for f in (c / d).rglob('*') if f.is_file() and b'\r' in f.read_bytes()] + ['config.json'] * (b'\r' in (c / 'config.json').read_bytes()))      # Windows 上也不能写成 \r\n
             self.assertIn('还差 2 步', (c / '_local/site/cockpit.html').read_text(encoding='utf-8'))
             left = ''.join(f.read_text(encoding='utf-8') for d in ('ops', 'works', 'knowledge', 'yearend') for f in (c / d).rglob('*') if f.is_file()) + (c / 'config.json').read_text(encoding='utf-8')
             for w in ('阿梨', '南枝', '小满', '青芒', '雾屿', '阿编', '嘿嘿'): self.assertNotIn(w, left)

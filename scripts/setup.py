@@ -37,24 +37,24 @@ def fresh(a):
                 talents=[dict(name=n, standard=[1000, 5000], target=dict(avg=1000, small=5, big=1)) for n in names])
     for d in ('works', 'knowledge/talents', 'knowledge/brands', 'demo'): shutil.rmtree(ROOT / d, ignore_errors=True); (ROOT / d).mkdir(parents=True)
     (ROOT / 'demo').rmdir(); (ROOT / 'works/.gitkeep').touch(); (ROOT / 'knowledge/brands/.gitkeep').touch()
-    for n in names: (ROOT / f'knowledge/talents/{n}.md').write_text(f'# {n}\n\n**说话**：\n\n**坑**\n', encoding='utf-8')
+    for n in names: (ROOT / f'knowledge/talents/{n}.md').write_bytes((f'# {n}\n\n**说话**：\n\n**坑**\n').encode('utf-8'))
     for p in ('ops/calendar.csv', 'ops/videos.csv', 'ops/brands.csv', 'yearend/2026/scripts-index.csv'):
-        f = ROOT / p; f.write_text(f.read_text(encoding='utf-8').splitlines()[0] + '\n', encoding='utf-8')
+        f = ROOT / p; f.write_bytes((f.read_text(encoding='utf-8').splitlines()[0] + '\n').encode('utf-8'))
     keep = []
     for r in json.loads((ROOT / 'knowledge/rules.json').read_text(encoding='utf-8')):       # 通用规则和运营判断留作起点，样本清零；冲着演示人物写的去掉
         if r['scope'] not in ('全部', '复盘', '运营') or r['status'] == '作废': continue
         r['source'] = '模板自带'; [r.pop(k, None) for k in ('evidence', 'due', 'due_title')]
         if r.get('need'): r.update(have=0, evidence=[])
         keep.append(r)
-    (ROOT / 'knowledge/rules.json').write_text('[\n' + ',\n'.join(json.dumps(r, ensure_ascii=False) for r in keep) + '\n]\n', encoding='utf-8')
-    (ROOT / 'knowledge/habits.md').write_text('# 编导怎么改稿\n\n还没攒够例子。每次她改完稿，用 `wb.py diff` 对比，规律写在这里。\n', encoding='utf-8')
-    (ROOT / 'knowledge/vocabulary.md').write_text('# 词汇库\n', encoding='utf-8')
-    (ROOT / 'yearend/2026/outline.md').write_text('# 年终总结｜提纲\n', encoding='utf-8'); (ROOT / 'yearend/2026/facts.md').write_text('# 年终总结｜事实底账\n\n## 还缺\n', encoding='utf-8')
-    (ROOT / 'config.json').write_text(json.dumps(conf, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    (ROOT / 'knowledge/rules.json').write_bytes(('[\n' + ',\n'.join(json.dumps(r, ensure_ascii=False) for r in keep) + '\n]\n').encode('utf-8'))
+    (ROOT / 'knowledge/habits.md').write_bytes(('# 编导怎么改稿\n\n还没攒够例子。每次她改完稿，用 `wb.py diff` 对比，规律写在这里。\n').encode('utf-8'))
+    (ROOT / 'knowledge/vocabulary.md').write_bytes(('# 词汇库\n').encode('utf-8'))
+    (ROOT / 'yearend/2026/outline.md').write_bytes(('# 年终总结｜提纲\n').encode('utf-8')); (ROOT / 'yearend/2026/facts.md').write_bytes(('# 年终总结｜事实底账\n\n## 还缺\n').encode('utf-8'))
+    (ROOT / 'config.json').write_bytes((json.dumps(conf, ensure_ascii=False, indent=2) + '\n').encode('utf-8'))
     biz = ROOT / '_private/bi/business.json'
     if not biz.exists():
         biz.parent.mkdir(parents=True, exist_ok=True)
-        biz.write_text(json.dumps(dict(note='单位万。只留本机', through='6 月底', talents=[dict(n=n, kind='直播', gmv=0, gmvT=0, gmvY=0, ad=0, adT=0, adY=0, scripts=0, videos=0, big=0, small=0, fans=0, p0='', p1='') for n in names]), ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+        biz.write_bytes((json.dumps(dict(note='单位万。只留本机', through='6 月底', talents=[dict(n=n, kind='直播', gmv=0, gmvT=0, gmvY=0, ad=0, adT=0, adY=0, scripts=0, videos=0, big=0, small=0, fans=0, p0='', p1='') for n in names]), ensure_ascii=False, indent=1) + '\n').encode('utf-8'))
     print(f'✓ 换成了 {a.title}，{len(names)} 位达人。爆款线和目标先填的是占位数，去 config.json 里改')
 
 def main():
