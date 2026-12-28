@@ -38,9 +38,11 @@ git add -A && git commit -m "换成自己的数据" && git push -u origin main
 `config.json` 里其他几项：
 
 - `forms`：内容形式和颜色。`filler` 是量最大的那类，`swap` 是试排时拿来替换它的那类，两个都要写在 `forms` 里。
-- `catchphrases`：口头禅上限，比如 `{"嘿嘿": {"甲": 2, "乙": 0}}`。
-- `not_this_person`：容易写混的人名，比如 `{"甲": ["乙的搭档"]}`。
+- `catchphrases`：口头禅上限，比如 `{"绝了": {"甲": 3, "乙": 0}}`。
+- `not_this_person`：容易写混的名字，比如 `{"甲": ["乙家的狗"]}`。
 - `today`：演示用来固定日期，自己用时留空。
+
+想让检查器拦住具体的公司名、人名，在 `_private/denylist.txt` 里一行写一个。清单只留本机，提交前会照着查，报错时也不会把那个词打印出来。
 
 ## 3. 接机器人
 
@@ -67,7 +69,7 @@ python3 scripts/setup.py
 
 页面里会带上稿子和业绩，**没有登录保护就不要部署**。静态托管加一层登录就够，比如 Cloudflare Pages 加 Access，只放行指定邮箱。上传 `_local/site/` 里的两个文件即可。只想公开演示的，用没换过数据的版本。
 
-仓库自带的 `.github/workflows/pages.yml` 只在原公开仓库里、数据还是演示时才发布。换成自己的数据以后可以直接删掉它。
+仓库自带的 `.github/workflows/pages.yml` 只在原公开仓库里发布，发布前会跑 `scripts/check_demo.py`：重新生成一遍数据做比对，再查网页本身，不一致就停。换成自己的数据以后可以直接删掉它。
 
 ## 5. 常见问题
 

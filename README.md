@@ -67,7 +67,7 @@ python3 scripts/setup.py --new --title 我的工作台 --owner 编导名字 --ag
 | `ops/` | 排期、逐条视频、品牌叫法 |
 | `works/` | 定稿 |
 | `yearend/` | 年终底账和提纲 |
-| `scripts/` | `setup.py` 安装，`wb.py` 机器人用的命令，`build_site.py` 生成网页，`make_demo.py` 演示数据 |
+| `scripts/` | `setup.py` 安装，`wb.py` 机器人用的命令，`build_site.py` 生成网页，`make_demo.py` 演示数据，`check_demo.py` 公开前检查 |
 | `web/` | 网页源码，没有框架，没有打包步骤 |
 | `_private/` | 业绩、brief 原件、聊天记录。不进 Git |
 
@@ -78,6 +78,7 @@ python3 scripts/setup.py --new --title 我的工作台 --owner 编导名字 --ag
 - 试排假设下一轮表现和上一轮差不多。它不能证明换内容就会涨。
 - 检查器能查禁词、时长、格式和口头禅，查不出好不好笑、像不像本人。
 - 网页自己没有登录。放真实数据就不要公开部署。
+- 检查器只认格式和你列的词，看不懂图片里的字，也判断不了一个数字是不是真实业绩。
 
 ## 测试
 

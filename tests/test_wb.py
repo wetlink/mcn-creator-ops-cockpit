@@ -1,6 +1,6 @@
 """python3 tests/test_wb.py            全部
 python3 tests/test_wb.py Check Data   快的
-python3 tests/test_wb.py Flow Setup   会建临时仓库，慢一点
+python3 tests/test_wb.py Flow Setup Public   会建临时仓库，慢一点
 """
 import csv, json, os, re, subprocess, sys, tempfile, shutil, unittest
 from pathlib import Path
@@ -12,15 +12,15 @@ SKIP = shutil.ignore_patterns('.git', '_private', '_local', '__pycache__', 'node
 class Check(unittest.TestCase):
     """口头禅和人名用固定的一份，换成自己的 config.json 以后照样能跑。"""
     def setUp(self):
-        old = wb.CONF; wb.CONF = dict(old, speech_per_30s=[130, 150], catchphrases={'嘿嘿': {'阿梨': 2, '南枝': 0}}, not_this_person={'阿梨': ['大周']}); self.addCleanup(setattr, wb, 'CONF', old)
+        old = wb.CONF; wb.CONF = dict(old, speech_per_30s=[130, 150], catchphrases={'绝了': {'小满': 3, '阿梨': 0}}, not_this_person={'阿梨': ['阿树']}); self.addCleanup(setattr, wb, 'CONF', old)
     def errs(self, t, who='', s=0): return ' '.join(wb.check_text(t, who, s)[0])
     def test_catchphrase(self):
-        self.assertIn('不说“嘿嘿”', self.errs('南枝：嘿嘿来了', '南枝'))
-        self.assertEqual('', self.errs('阿梨：嘿嘿来了', '阿梨'))
-        self.assertIn('最多 2 处', self.errs('阿梨：嘿嘿，嘿嘿，嘿嘿', '阿梨'))
+        self.assertIn('不说“绝了”', self.errs('阿梨：绝了', '阿梨'))
+        self.assertEqual('', self.errs('小满：绝了，绝了', '小满'))
+        self.assertIn('最多 3 处', self.errs('小满：绝了绝了绝了绝了', '小满'))
     def test_wrong_person(self):
-        self.assertIn('大周', self.errs('画面：大周路过\n阿梨：来', '阿梨'))
-        self.assertEqual('', self.errs('青芒：大周，你看', '青芒'))
+        self.assertIn('阿树', self.errs('画面：阿树路过\n阿梨：来', '阿梨'))
+        self.assertEqual('', self.errs('小满：阿树，过来', '小满'))
     def test_ai_tone_only_in_speech(self):
         self.assertIn('AI 腔', self.errs('阿梨：这不是面膜，而是仪式'))
         self.assertEqual('', self.errs('画面：不是近景而是全景\n阿梨：来'))
@@ -29,9 +29,9 @@ class Check(unittest.TestCase):
         self.assertIn('30 秒', self.errs('阿梨：' + '好' * 200, '阿梨', 30))
         self.assertEqual('', self.errs('阿梨：' + '好' * 140, '阿梨', 30))
     def test_name_only_on_first_line(self):
-        t = '标题\n\n画面：手拿杯子\n南枝：第一句\n第二句（插入素材）\n花字：不算\n\n画面：近景\n一边走一边\n南枝：第三句'
+        t = '标题\n\n画面：手拿杯子\n阿梨：第一句\n第二句（插入素材）\n花字：不算\n\n画面：近景\n一边走一边\n阿梨：第三句'
         self.assertEqual('第一句\n第二句\n第三句', wb.spoken(t))
-        self.assertIn('不说“嘿嘿”', self.errs('南枝：来\n嘿嘿也来', '南枝'))
+        self.assertIn('不说“绝了”', self.errs('阿梨：来\n绝了', '阿梨'))
     def test_banned(self): self.assertTrue(any('排毒' in w for w in wb.check_text('阿梨：我在排毒')[1]))
 
 @unittest.skipUnless(site.CONF['demo'], '换成自己的数据后，这几项不适用')
@@ -49,11 +49,31 @@ class Data(unittest.TestCase):
         self.assertIn(f'至少 {sum(site.year().values())} 条', o['says'][0]['e'])
     def test_demo_scripts_pass_own_check(self):
         for w in site.works(): self.assertEqual([], wb.check_text(w['x'], w['t'])[0], w['n'])
-    def test_demo_is_reproducible(self):
-        with tempfile.TemporaryDirectory() as t:
-            c = Path(t) / 'c'; shutil.copytree(ROOT, c, ignore=SKIP); subprocess.run([sys.executable, str(c / 'scripts/make_demo.py')], check=True, capture_output=True)
-            for d in ('ops', 'works', 'yearend', 'demo', 'knowledge/brands'):
-                a, b = ({p.relative_to(r).as_posix(): p.read_bytes() for p in (r / d).rglob('*') if p.is_file()} for r in (ROOT, c)); self.assertEqual(a, b, d)
+
+@unittest.skipUnless(site.CONF['demo'], '换成自己的数据后，这几项不适用')
+class Public(unittest.TestCase):
+    """演示要能放心公开：真数据混进来，要么读不到，要么发不出去。"""
+    def setUp(self):
+        self.t = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, self.t, True); self.c = self.t / 'c'; shutil.copytree(ROOT, self.c, ignore=SKIP); subprocess.run(['git', 'init', '-q', str(self.c)], check=True)
+    def run_(self, name): p = subprocess.run([sys.executable, str(self.c / 'scripts' / name)], capture_output=True, text=True, encoding='utf-8'); return p.returncode, p.stdout + p.stderr
+    def pages(self): return ''.join((self.c / '_local/site' / n).read_text(encoding='utf-8') for n in ('index.html', 'cockpit.html'))
+    def test_private_figures_never_reach_demo_pages(self):
+        b = json.loads((self.c / 'demo/business.json').read_text(encoding='utf-8')); b['talents'][0].update(gmv=98765, p0='真报价'); p = self.c / '_private/bi/business.json'; p.parent.mkdir(parents=True); p.write_text(json.dumps(b, ensure_ascii=False), encoding='utf-8')
+        code, out = self.run_('build_site.py'); self.assertEqual(0, code, out); self.assertIn('没有读 _private', out); self.assertNotIn('98765', self.pages()); self.assertNotIn('真报价', self.pages()); self.assertEqual(0, self.run_('check_demo.py')[0], self.run_('check_demo.py')[1])
+    def test_gate_stops_foreign_content(self):
+        self.run_('build_site.py'); self.assertEqual(0, self.run_('check_demo.py')[0])
+        def tamper(f, change, want, rebuild=True):
+            p = self.c / f; old = p.read_bytes(); p.write_bytes(change(old.decode('utf-8')).encode('utf-8'))
+            if rebuild: self.run_('build_site.py')
+            code, out = self.run_('check_demo.py'); self.assertEqual(1, code, f); self.assertIn(want, out); p.write_bytes(old); self.run_('build_site.py')
+        tamper('ops/calendar.csv', lambda s: s + '2026-12-28,阿梨,真任务,群里\n', '和重新生成的不一样')
+        tamper('demo/business.json', lambda s: s.replace('3120', '3121'), '和重新生成的不一样')
+        tamper('_local/site/cockpit.html', lambda s: s.replace('3120', '98765'), '业绩不是演示数据', False)
+        tamper('_local/site/index.html', lambda s: s.replace('</body>', '138' + '00138000</body>'), '疑似手机号', False)
+        tamper('config.json', lambda s: s.replace('"demo": true', '"demo": false'), '不是 true', False)
+        (self.c / '_private').mkdir(exist_ok=True); (self.c / '_private/denylist.txt').write_text('# 说明\n雾屿\n', encoding='utf-8'); code, out = self.run_('check_demo.py'); self.assertEqual(1, code); self.assertIn('不能外传的词', out); self.assertNotIn('雾屿：', out)
+    def test_images_only_in_docs(self):
+        (self.c / 'ops/shot.png').write_bytes(b'x'); p = subprocess.run([sys.executable, str(self.c / 'scripts/wb.py'), 'validate'], capture_output=True, text=True, encoding='utf-8'); self.assertIn('图片里的字查不了', p.stdout)
 
 @unittest.skipUnless(site.CONF['demo'], '已经换过了')
 class Setup(unittest.TestCase):
@@ -68,7 +88,7 @@ class Setup(unittest.TestCase):
             self.assertEqual([], [f.name for d in ('ops', 'knowledge', 'yearend') for f in (c / d).rglob('*') if f.is_file() and b'\r' in f.read_bytes()] + ['config.json'] * (b'\r' in (c / 'config.json').read_bytes()))      # Windows 上也不能写成 \r\n
             self.assertIn('还差 2 步', (c / '_local/site/cockpit.html').read_text(encoding='utf-8'))
             left = ''.join(f.read_text(encoding='utf-8') for d in ('ops', 'works', 'knowledge', 'yearend') for f in (c / d).rglob('*') if f.is_file()) + (c / 'config.json').read_text(encoding='utf-8')
-            for w in ('阿梨', '南枝', '小满', '青芒', '雾屿', '阿编', '嘿嘿'): self.assertNotIn(w, left)
+            for w in ('阿梨', '南枝', '小满', '青芒', '雾屿', '阿编', '绝了', '家人们'): self.assertNotIn(w, left)
             self.assertNotIn('_private', g('status', '--porcelain', '-uall')); g('add', '.'); g('commit', '-qm', '换成自己的')      # 提交前检查要放行
             with open(c / 'ops/calendar.csv', 'a', encoding='utf-8') as f: f.write('2026-01-05,甲,第一件任务,群里\n')
             with open(c / 'ops/videos.csv', 'a', encoding='utf-8') as f: f.write('2026-01-08,甲,第一条视频,40,1200,0,,,生活记录\n')

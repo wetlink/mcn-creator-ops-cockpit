@@ -82,7 +82,7 @@ def check_text(text, talent='', seconds=0):
         c, cap = s.count(w), caps.get(talent)
         if cap is not None and c > cap: err.append(f'“{w}”出现 {c} 处，{talent}一条最多 {cap} 处' if cap else f'{talent}不说“{w}”，出现 {c} 处')
     for w in CONF['not_this_person'].get(talent, ()):
-        if w in text: err.append(f'出现“{w}”，这是另一位达人身边的人')
+        if w in text: err.append(f'出现“{w}”，这个名字是别人那边的，别写混')
     for m in re.finditer(r'不是[^。！？\n]{1,25}而是', s): err.append(f'AI 腔句式：{m.group(0)}')
     q = len(re.findall(r'[？?]', s))
     if q >= 3 and q / k > 6: warn.append(f'问句 {q} 个，偏多')
@@ -97,6 +97,21 @@ def check_text(text, talent='', seconds=0):
     return err, warn, n
 
 
+BAD = {'飞书编号': r'\b(?:om|ou|oc|cli)_[0-9a-z]{16,}', '手机号': r'(?<!\d)1[3-9]\d{9}(?!\d)', '邮箱': r'\b(?!git@)[\w.+-]{3,}@[\w-]{2,}\.[A-Za-z]{2,}',
+       '本机路径': r'(?:[A-Z]:[\\/]Users|/Users/)[\\/]?\w+', '密钥': r'(?:ghp_|github_pat_|sk-|AKIA)[A-Za-z0-9_-]{12,}|PRIVATE\sKEY'}
+
+
+def private_words():
+    """不能外传的公司名、人名，一行一个。清单本身只放本机，检查器里不写真名。"""
+    p = ROOT / '_private/denylist.txt'
+    return [w.strip() for w in read(p).splitlines() if w.strip() and not w.startswith('#')] if p.exists() else []
+
+
+def leaks(t):
+    out = [f'疑似{n}' for n, pat in BAD.items() if re.search(pat, t)]
+    return out + ['出现了本机清单里不能外传的词'] * any(w.lower() in t.lower() for w in private_words())
+
+
 def validate():
     e, ids = [], set()
     try: rs = rules()
@@ -108,18 +123,15 @@ def validate():
         if r.get('stage') not in STAGES: e.append(f'{r.get("id")} 环节不对')
         if r.get('status') == '待验证' and not (r.get('test') and r.get('need')): e.append(f'{r.get("id")} 没写怎么验')
         if not all(r.get(f) for f in ('rule', 'scope', 'source', 'updated')): e.append(f'{r.get("id")} 缺字段')
-    bad = {'飞书编号': r'\b(?:om|ou|oc|cli)_[0-9a-z]{16,}', '手机号': r'(?<!\d)1[3-9]\d{9}(?!\d)', '邮箱': r'\b(?!git@)[\w.+-]{3,}@[\w-]{2,}\.[A-Za-z]{2,}',
-           '本机路径': r'(?:[A-Z]:[\\/]Users|/Users/)[\\/]?\w+', '密钥': r'(?:ghp_|github_pat_|sk-|AKIA)[A-Za-z0-9_-]{12,}|PRIVATE\sKEY'}
     for f in git('ls-files', '-co', '--exclude-standard', '-z', ok=True).stdout.split('\0'):
         p = ROOT / f
         if not f or not p.is_file(): continue
         if f.startswith(('_private/', '_local/')): e.append(f'{f}：只能留在本机'); continue
         if p.suffix.lower() not in ('.md', '.json', '.csv', '.py', '.txt', '.yml', '.html', '.css', '.js', '.cjs', '.woff2', '.png', ''): e.append(f'{f}：这种文件不进仓库'); continue
+        if p.suffix == '.png' and not f.startswith('docs/'): e.append(f'{f}：图片里的字查不了，只有 docs/ 下的说明图能进仓库'); continue
         if p.suffix in ('.woff2', '.png'): continue
         t = p.read_text(encoding='utf-8', errors='replace')
-        for name, pat in bad.items():
-            m = re.search(pat, t)
-            if m: e.append(f'{f}：疑似{name}')
+        e += [f'{f}：{x}' for x in leaks(t)]
     return e
 
 

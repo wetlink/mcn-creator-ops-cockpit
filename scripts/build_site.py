@@ -10,7 +10,7 @@ import base64, csv, datetime, html as H, json, re
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / '_local/site'
-PRIVATE = ROOT / '_private/bi/business.json'     # 真实业绩只在本机
+PRIVATE = ROOT / '_private/bi/business.json'     # 真实业绩只在本机；演示模式绝不读它，否则真数字会顶着“全部虚构”的标签流出去
 DEMO = ROOT / 'demo/business.json'
 rd = lambda p: Path(p).read_text(encoding='utf-8-sig')
 rows = lambda p: list(csv.DictReader(rd(ROOT / p).splitlines()))
@@ -121,11 +121,12 @@ def save(name, page):
 def main():
     cal, videos, rs = rows('ops/calendar.csv'), rows('ops/videos.csv'), json.loads(rd(ROOT / 'knowledge/rules.json'))
     lack = [t for ok, t in ((cal, '在 ops/calendar.csv 里加第一条排期'), (videos, '在 ops/videos.csv 里加第一条视频'), (PRIVATE.exists() or CONF['demo'], '填好 _private/bi/business.json')) if not ok]
+    if CONF['demo'] and PRIVATE.exists(): print('现在是演示模式，没有读 _private 里的业绩。要用自己的数据，先跑 setup.py --new')
     if lack:
         page = f'<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{H.escape(CONF["title"])}</title><body style="font:18px/1.8 system-ui;max-width:640px;margin:18vh auto;padding:0 24px"><h1 style="font-size:32px">还差 {len(lack)} 步就能看</h1><ol style="padding-left:1.2em">' + ''.join(f'<li>{x}</li>' for x in lack) + '</ol><p>补完重新跑 python3 scripts/build_site.py</p></body></html>'
         for n in ('index.html', 'cockpit.html'): save(n, page)
         return
-    biz = json.loads(rd(PRIVATE if PRIVATE.exists() else DEMO)); now = CONF['today']; today = now or datetime.date.today().isoformat()
+    biz = json.loads(rd(DEMO if CONF['demo'] else PRIVATE)); now = CONF['today']; today = now or datetime.date.today().isoformat()
     ws, cs, people = works(), cards(), talents()
     for i, w in enumerate(ws): w.update(i=i, brands=brand_names(w['b'] + ' ' + w['n']))
     for c in cs: c['brands'] = brand_names(c['n'])
