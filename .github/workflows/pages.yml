@@ -1,0 +1,23 @@
+# 把虚构数据的演示发到 GitHub Pages。
+# 两道限制：只在这个公开仓库里跑；config.json 的 demo 不是 true 就停。你复制走、换成真实数据以后，它不会替你公开。
+name: demo
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: pages, cancel-in-progress: true }
+jobs:
+  deploy:
+    if: github.repository == 'wetlink/creator-ops-cockpit'
+    runs-on: ubuntu-24.04
+    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: python -c "import json,sys; sys.exit(json.load(open('config.json',encoding='utf-8'))['demo'] is not True)"
+      - run: python scripts/build_site.py
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _local/site }
+      - id: d
+        uses: actions/deploy-pages@v4

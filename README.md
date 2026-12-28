@@ -2,9 +2,11 @@
 
 给内容编导用的工作台：她照旧在群里说话，机器人把她改稿的习惯记成规则、存进 Git 仓库，网页把排期、稿子、视频、点赞和规则连成一张图。
 
-> A Git-backed workbench for short-video script writers. An AI agent learns from the writer's edits and stores confirmed rules in the repo; two zero-dependency, single-file pages turn the same files into an ops cockpit and a report. UI is in Chinese. [English summary](#english)
+> A Git-backed workbench for short-video script writers. An AI agent learns from the writer's edits and stores confirmed rules in the repo; two zero-dependency, single-file pages turn the same files into an ops cockpit and a report. UI is in Chinese. [Live demo](https://wetlink.github.io/creator-ops-cockpit/cockpit.html) · [English summary](#english)
 
 **仓库里的人名、品牌、数字和稿子全部是虚构的**，由 [`scripts/make_demo.py`](scripts/make_demo.py) 生成。如有雷同，纯属巧合。
+
+**[打开在线演示](https://wetlink.github.io/creator-ops-cockpit/cockpit.html)**，另有[汇报版](https://wetlink.github.io/creator-ops-cockpit/)。
 
 ![总览：每条视频一根线，从品牌流到达人、内容、点赞结果](docs/overview.png)
 
