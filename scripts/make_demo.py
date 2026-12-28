@@ -80,10 +80,10 @@ def main():
     shutil.rmtree(ROOT / 'works', ignore_errors=True); seen = {}
     for d, who, b, form in sorted(works, key=lambda w: (w[0], w[1], w[2][0])):
         name = f'{who}{b[0]}{b[2]}{form}'; seen[name] = k = seen.get(name, 0) + 1; p = ROOT / 'works' / who / f'{name}{f" 第{k}稿" if k > 1 else ""}.md'.replace(' ', '_'); p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(f'---\ntalent: {who}\nbrand: {b[0]}\ntype: {form}\nstatus: 定稿\nshared: {d}\n---\n\n{script(who, b, form)}\n', encoding='utf-8')
+        p.write_bytes((f'---\ntalent: {who}\nbrand: {b[0]}\ntype: {form}\nstatus: 定稿\nshared: {d}\n---\n\n{script(who, b, form)}\n').encode('utf-8'))
     shutil.rmtree(ROOT / 'knowledge/brands', ignore_errors=True); (ROOT / 'knowledge/brands').mkdir(parents=True)
     for n in CARDS:
-        _, _, p, pt, show, _ = F[n]; (ROOT / f'knowledge/brands/{n}{p}.md').write_text(f'# {n}{p}\n\n以当次 brief 为准，这里只记反复用得上的。\n\n- 先讲这一点：{pt}\n- 演示：{show}，近景一次拍完\n- 不说“最”“第一”，不和别家比\n- 价格和赠品每场都变，写之前先问\n', encoding='utf-8')
+        _, _, p, pt, show, _ = F[n]; (ROOT / f'knowledge/brands/{n}{p}.md').write_bytes((f'# {n}{p}\n\n以当次 brief 为准，这里只记反复用得上的。\n\n- 先讲这一点：{pt}\n- 演示：{show}，近景一次拍完\n- 不说“最”“第一”，不和别家比\n- 价格和赠品每场都变，写之前先问\n').encode('utf-8'))
     done = [c for c in cal if c[0] <= D(2026, 12, 17) and not any(w in c[2] for w in ('复盘', '培训'))]
     idx = [[c[1] if c[1] != '其他' else '云雀', next((f for f, w in ((LIVE, '预热'), (LIVE, '机制'), (TRACE, '溯源'), (LIFE, 'vlog')) if w in c[2]), HOWTO), c[2], R.choice([1, 1, 2, 2, 3]), c[0]] for c in done]
     write('yearend/2026/scripts-index.csv', ['达人', '类型', '稿件', '折算条数', '日期'], idx)
@@ -91,13 +91,13 @@ def main():
     biz = [(T1, '直播', 3120, 5000, 9600, 212, 300, 640, 118, 6, 21, -3.4, '4.5 万', '5 万'), (T2, '直播', 1460, 3600, 6800, 148, 180, 400, 131, 3, 12, -1.9, '3 万', '3 万'), (T3, '直播', 1980, 3200, 6000, 96, 160, 360, 97, 2, 14, -.8, '2.8 万', '3.2 万'), (T4, '直播', 2650, 3000, 5200, 84, 120, 260, 40, 1, 9, 2.6, '3.5 万', '3.5 万'),
            ('石榴', '内容', 0, 0, 0, 176, 160, 330, 36, 5, 8, 4.6, '2.2 万', '3 万'), ('白榆', '内容', 0, 0, 0, 58, 110, 220, 28, 1, 6, -.7, '1.8 万', '1.8 万'), ('阿橘', '内容', 0, 0, 0, 91, 90, 200, 31, 2, 7, 2.7, '1.5 万', '2 万')]
     keys = 'n kind gmv gmvT gmvY ad adT adY scripts big small fans p0 p1'.split(); (ROOT / 'demo').mkdir(exist_ok=True)
-    (ROOT / 'demo/business.json').write_text(json.dumps(dict(note='虚构数据，单位万。真实业绩放 _private/bi/business.json，不进仓库', through='6 月底', talents=[dict(zip(keys, b)) for b in biz]), ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    (ROOT / 'demo/business.json').write_bytes((json.dumps(dict(note='虚构数据，单位万。真实业绩放 _private/bi/business.json，不进仓库', through='6 月底', talents=[dict(zip(keys, b)) for b in biz]), ensure_ascii=False, indent=1) + '\n').encode('utf-8'))
     # 年终提纲：句子是人写的，数字从上面现算，保证和页面对得上
     n = lambda f: [v for v in videos if v[8] == f]; tot = sum(v[4] for v in videos); share = lambda f: round(sum(v[4] for v in n(f)) / tot * 100); units = sum(i[3] for i in idx); top = max(videos, key=lambda v: v[4]); no_big = [t['name'] for t in CONF['talents'] if t.get('standard') and not any(v[1] == t['name'] and v[4] >= t['standard'][1] for v in videos)]
     hid = sum(v[5] for v in videos); per = lambda b: len({c[0].month for c in cal if b in c[2]}); again = sum(per(b[0]) > 1 for b in B)
     says = [('活比去年多了，但不再是一条一条地赶。', f'能数出来的脚本至少 {units} 条，分给 {len(CONF["talents"])} 位固定达人和几位临时的。'), (f'{LIVE}写得最多，被记住的却是{LIFE}。', f'{CONF["period"]} {len(videos)} 条视频里，{LIVE}占 {round(len(n(LIVE)) / len(videos) * 100)}% 的条数、{share(LIVE)}% 的赞；{LIFE}占 {round(len(n(LIFE)) / len(videos) * 100)}% 的条数、{share(LIFE)}% 的赞。最高的一条是《{top[2]}》。'),
             ('三个人的稿子，遮住名字也认得出是谁的。', f'{T1}可以得意一点，{T2}要安静，{T3}不演。三个人的卡片都写进了仓库。'), ('数据丢得太多，复盘常常没有依据。', f'{len(videos)} 条视频里有 {hid} 条已经隐藏，后面查不到了。'), ('明年先补两样：老品牌的资料，和下架前的后台截图。', f'{again} 个品牌来过不止一个月，有资料的品牌一共只有 {len(CARDS)} 个。')]
-    y = ROOT / 'yearend/2026'; (y / 'outline.md').write_text('# 年终总结｜提纲\n\n先把这几句定下来，再展开写。\n\n' + '\n'.join(f'{i}. **{t}**\n   证据：{e}' for i, (t, e) in enumerate(says, 1)) + '\n', encoding='utf-8')
-    (y / 'facts.md').write_text(f'# 年终总结｜事实底账\n\n每个数都要能指到一份文件。\n\n| 数 | 是什么 | 来源 | 能不能用 |\n|---|---|---|---|\n| {units} 条 | 脚本，按“机制 2 条”这类说法折算 | `scripts-index.csv` | 只能说“至少” |\n| {len(videos)} 条 | {CONF["period"]}有点赞记录的视频 | `ops/videos.csv` | 能用 |\n\n## 还缺\n\n1. 下半年每位达人的直播 GMV 和广告收入。\n2. {CONF["next"]}每条视频的点赞。\n3. 公司对总结的格式和页数要求。\n4. 想放进总结的截图和花絮。\n5. 和隔壁组合作的部分怎么算。\n', encoding='utf-8')
+    y = ROOT / 'yearend/2026'; (y / 'outline.md').write_bytes(('# 年终总结｜提纲\n\n先把这几句定下来，再展开写。\n\n' + '\n'.join(f'{i}. **{t}**\n   证据：{e}' for i, (t, e) in enumerate(says, 1)) + '\n').encode('utf-8'))
+    (y / 'facts.md').write_bytes((f'# 年终总结｜事实底账\n\n每个数都要能指到一份文件。\n\n| 数 | 是什么 | 来源 | 能不能用 |\n|---|---|---|---|\n| {units} 条 | 脚本，按“机制 2 条”这类说法折算 | `scripts-index.csv` | 只能说“至少” |\n| {len(videos)} 条 | {CONF["period"]}有点赞记录的视频 | `ops/videos.csv` | 能用 |\n\n## 还缺\n\n1. 下半年每位达人的直播 GMV 和广告收入。\n2. {CONF["next"]}每条视频的点赞。\n3. 公司对总结的格式和页数要求。\n4. 想放进总结的截图和花絮。\n5. 和隔壁组合作的部分怎么算。\n').encode('utf-8'))
     print(f'排期 {len(cal)}，视频 {len(videos)}，稿子 {len(works)}，品牌 {len(B)}；没有大爆款的：{no_big or "没有"}')
 if __name__ == '__main__': main()
