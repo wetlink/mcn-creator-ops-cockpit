@@ -13,7 +13,7 @@ python3 scripts/setup.py
 先建一个自己的**私有**仓库。公开仓库不要放真实稿子。
 
 ```bash
-git clone https://github.com/wetlink/creator-ops-cockpit.git my-workbench
+git clone https://github.com/wetlink/mcn-creator-ops-cockpit.git my-workbench
 cd my-workbench
 python3 scripts/setup.py --new --title 我的工作台 --owner 编导名字 --agent 机器人名字 --talents 甲,乙,丙
 git remote set-url origin git@github.com:你的账号/你的私有仓库.git
