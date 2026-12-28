@@ -33,7 +33,7 @@ def works():
 
 def talents():
     out = {}
-    for p in (ROOT / 'knowledge/talents').glob('*.md'):
+    for p in sorted((ROOT / 'knowledge/talents').glob('*.md')):
         t = rd(p); say = re.search(r'\*\*说话\*\*：(.+)', t)
         out[p.stem] = dict(say=cite(say[1]) if say else '', traps=[cite(x) for x in re.findall(r'^- (.+)$', t.split('**坑**')[1], re.M)] if '**坑**' in t else [])
     return out
@@ -116,7 +116,7 @@ def fill(name, data, demo):
     save(name, page)
 
 def save(name, page):
-    OUT.mkdir(parents=True, exist_ok=True); (OUT / name).write_text(page, encoding='utf-8'); print(OUT / name, f'{len(page) // 1024} KB')
+    OUT.mkdir(parents=True, exist_ok=True); (OUT / name).write_bytes(page.encode('utf-8')); print(OUT / name, f'{len(page) // 1024} KB')
 
 def main():
     cal, videos, rs = rows('ops/calendar.csv'), rows('ops/videos.csv'), json.loads(rd(ROOT / 'knowledge/rules.json'))
@@ -140,6 +140,6 @@ def main():
     vs = linked(videos, cal, rs, ws, cs); L = likes(vs)
     base = dict(biz=biz, likes=L, cal=cal, now=now, today=today, mine=MINE, updated=max(c['date'] for c in cal if c['date'] <= today or c is cal[0]), rules=rs, fires=fires(rs, biz, L, vs, today))
     fill('index.html', dict(base, cards=people), CONF['demo'])
-    fill('cockpit.html', dict(base, tracked=TRACKED, forms=CONF['forms'], suggest=CONF['suggest'], videos=vs, scripts=ws, cards={c['n']: c['p'] for c in cs}, cardsOf={b: [c['n'] for c in cs if b in c['brands']] for b in {b for c in cs for b in c['brands']}},
+    fill('cockpit.html', dict(base, tracked=TRACKED, forms=CONF['forms'], suggest=CONF['suggest'], videos=vs, scripts=ws, cards={c['n']: c['p'] for c in cs}, cardsOf={b: [c['n'] for c in cs if b in c['brands']] for b in sorted({b for c in cs for b in c['brands']})},
          brands=[b['brand'] for b in BRANDS], aliases=BRANDS, talents=people, year=year(), outline=outline()), CONF['demo'])
 if __name__ == '__main__': main()

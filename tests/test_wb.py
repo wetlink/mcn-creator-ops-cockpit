@@ -72,6 +72,10 @@ class Public(unittest.TestCase):
         tamper('_local/site/index.html', lambda s: s.replace('</body>', '138' + '00138000</body>'), '疑似手机号', False)
         tamper('config.json', lambda s: s.replace('"demo": true', '"demo": false'), '不是 true', False)
         (self.c / '_private').mkdir(exist_ok=True); (self.c / '_private/denylist.txt').write_text('# 说明\n雾屿\n', encoding='utf-8'); code, out = self.run_('check_demo.py'); self.assertEqual(1, code); self.assertIn('不能外传的词', out); self.assertNotIn('雾屿：', out)
+    def test_same_input_same_bytes(self):
+        out = set()
+        for seed in '123': subprocess.run([sys.executable, str(self.c / 'scripts/build_site.py')], check=True, capture_output=True, env=dict(os.environ, PYTHONHASHSEED=seed)); out.add(self.pages())
+        self.assertEqual(1, len(out))
     def test_images_only_in_docs(self):
         (self.c / 'ops/shot.png').write_bytes(b'x'); p = subprocess.run([sys.executable, str(self.c / 'scripts/wb.py'), 'validate'], capture_output=True, text=True, encoding='utf-8'); self.assertIn('图片里的字查不了', p.stdout)
 
